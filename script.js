@@ -1663,8 +1663,6 @@ if (document.readyState === "loading") {
     initializeCreatorMagic();
 
 }
-
-
 /* =====================================================
    END CREATORMAGIC AI VERSION 6.1 ACCOUNT + PAYMENT
 ===================================================== */
