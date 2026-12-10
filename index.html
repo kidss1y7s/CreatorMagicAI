@@ -30,6 +30,8 @@
             <a href="#home">Home</a>
             <a href="#tools">AI Studios</a>
             <a href="#about">About</a>
+            <a href="#account">My Account</a>
+            <a href="#payment">Buy Credits</a>
         </nav>
 
         <a href="#tools" class="nav-button">
@@ -352,6 +354,128 @@
     </section>
 
 
+
+    <!-- CUSTOMER ACCOUNT: EMAIL OTP LOGIN + DASHBOARD -->
+    <section class="account-section" id="account">
+        <div class="section-label">✦ CUSTOMER ACCOUNT</div>
+        <h2>Your CreatorMagic <span>Account.</span></h2>
+        <p class="section-description">Sign in with your email address to view your credits, payments and account activity.</p>
+
+        <div class="account-card" id="loginCard">
+            <h3>Email Login</h3>
+            <p class="account-note">We will send a one-time password (OTP) to your email. No password required.</p>
+            <form id="requestOtpForm" onsubmit="requestCustomerOTP(event)">
+                <label for="loginEmail">Email address</label>
+                <input id="loginEmail" type="email" autocomplete="email" placeholder="Enter your email address" required>
+                <button type="submit" class="account-action" id="requestOtpButton">Send Login OTP</button>
+            </form>
+            <form id="verifyOtpForm" onsubmit="verifyCustomerOTP(event)" class="otp-form" hidden>
+                <label for="loginOtp">6-digit OTP</label>
+                <input id="loginOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter OTP" required>
+                <button type="submit" class="account-action" id="verifyOtpButton">Verify OTP & Login</button>
+                <button type="button" class="account-secondary" onclick="resetOtpLogin()">Change email</button>
+            </form>
+            <div id="loginStatus" class="account-status" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="customer-dashboard" id="customerDashboard" hidden>
+            <div class="dashboard-top">
+                <div>
+                    <div class="dashboard-eyebrow">SIGNED IN AS</div>
+                    <div class="dashboard-email" id="dashboardEmail">—</div>
+                </div>
+                <button type="button" class="account-secondary" onclick="customerLogout()">Logout</button>
+            </div>
+            <div class="credit-summary">
+                <div class="credit-box">
+                    <span>Available credits</span>
+                    <strong id="customerCredits">0</strong>
+                </div>
+                <div class="credit-box">
+                    <span>Account type</span>
+                    <strong id="customerRole">Customer</strong>
+                </div>
+            </div>
+            <div class="history-heading">
+                <h3>My Payment History</h3>
+                <button type="button" class="account-secondary" onclick="loadCustomerPaymentHistory()">Refresh</button>
+            </div>
+            <div id="customerPaymentHistory" class="payment-history-list">
+                <p class="account-note">Your payment history will appear here.</p>
+            </div>
+
+            <div class="admin-panel" id="adminPanel" hidden>
+                <div class="admin-panel-heading">
+                    <div>
+                        <div class="dashboard-eyebrow">ADMIN ONLY</div>
+                        <h3>Manual Payment Approval</h3>
+                    </div>
+                    <button type="button" class="account-secondary" onclick="loadAdminPayments()">Refresh Queue</button>
+                </div>
+                <label for="adminSecret">Admin secret</label>
+                <input id="adminSecret" type="password" autocomplete="off" placeholder="Enter your Cloudflare ADMIN_SECRET">
+                <button type="button" class="account-action" onclick="loadAdminPayments()">Load Payment Queue</button>
+                <div id="adminPaymentStatus" class="account-status" role="status" aria-live="polite"></div>
+                <div id="adminPaymentQueue" class="payment-history-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BUY CREDITS / MANUAL UPI PAYMENT -->
+    <section class="payment-section" id="payment">
+        <div class="section-label">✦ CREATORMAGIC AI CREDITS</div>
+        <h2>Choose Your <span>Credit Plan.</span></h2>
+        <p class="section-description">Buy credits using UPI. Your credits are added only after manual admin verification.</p>
+
+        <div class="payment-upi-card">
+            <div>
+                <div class="payment-small-label">PAY USING UPI</div>
+                <div class="payment-upi-id" id="paymentUpiId">tejashi@ybl</div>
+                <p>Pay the exact amount for your selected plan, then submit your UPI transaction / UTR ID.</p>
+            </div>
+            <button type="button" class="copy-upi-button" onclick="copyPaymentUPI()">Copy UPI ID</button>
+        </div>
+
+        <div class="payment-plans" id="paymentPlans">
+            <article class="payment-plan">
+                <div class="plan-name">Starter</div><div class="plan-price">₹99</div>
+                <div class="plan-credits">100 Credits</div>
+                <button type="button" onclick="selectPaymentPlan('starter')">Choose Starter</button>
+            </article>
+            <article class="payment-plan featured-plan">
+                <div class="plan-ribbon">POPULAR</div>
+                <div class="plan-name">Creator</div><div class="plan-price">₹399</div>
+                <div class="plan-credits">500 Credits</div>
+                <button type="button" onclick="selectPaymentPlan('creator')">Choose Creator</button>
+            </article>
+            <article class="payment-plan">
+                <div class="plan-name">Pro</div><div class="plan-price">₹999</div>
+                <div class="plan-credits">1,500 Credits</div>
+                <button type="button" onclick="selectPaymentPlan('pro')">Choose Pro</button>
+            </article>
+        </div>
+
+        <div class="payment-form-card">
+            <h3>Submit Your UPI Payment</h3>
+            <p class="payment-form-note">First sign in to your customer account. After paying, submit the transaction ID below.</p>
+            <form id="upiPaymentForm" onsubmit="submitUPIPayment(event)">
+                <div class="signed-in-payment-email" id="paymentCustomerEmail">Login required to submit payment.</div>
+                <label for="paymentPlan">Select credit plan</label>
+                <select id="paymentPlan" required>
+                    <option value="">Choose a plan</option>
+                    <option value="starter">Starter — ₹99 / 100 credits</option>
+                    <option value="creator">Creator — ₹399 / 500 credits</option>
+                    <option value="pro">Pro — ₹999 / 1,500 credits</option>
+                </select>
+                <label for="upiTransactionId">UPI Transaction ID / UTR number</label>
+                <input id="upiTransactionId" type="text" maxlength="35" placeholder="Enter UPI transaction ID / UTR" required>
+                <button type="submit" class="payment-submit-button" id="paymentSubmitButton">Submit Payment Details</button>
+                <div id="paymentStatus" class="payment-status" role="status" aria-live="polite"></div>
+            </form>
+        </div>
+        <p class="payment-disclaimer">Keep your UPI receipt. A submitted payment remains Pending until admin verification. Do not submit a transaction ID before completing payment.</p>
+    </section>
+
     <!-- ABOUT -->
 
     <section class="about-section" id="about">
@@ -410,6 +534,8 @@
                 <a href="#home">Home</a>
                 <a href="#tools">AI Studios</a>
                 <a href="#about">About</a>
+                <a href="#account">My Account</a>
+                <a href="#payment">Buy Credits</a>
 
             </div>
 
@@ -430,3 +556,4 @@
 
 </body>
 </html>
+
